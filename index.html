@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Baby Development</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#FAF6EF">
+<style>
+  :root{
+    --bg:#FAF6EF;
+    --card:#FFFFFF;
+    --ink:#2B2620;
+    --ink-soft:#6E6659;
+    --accent:#C4622D;
+    --accent-2:#E85C4A;
+    --border:#EDE5D8;
+    --tag-now-bg:#C4622D;
+    --tag-now-ink:#FFFFFF;
+    --tag-soon-border:#C4622D;
+    --tag-soon-ink:#C4622D;
+    --tag-neutral-bg:#EDE5D8;
+    --tag-neutral-ink:#6E6659;
+    --safety-bg:#FBF0E4;
+    --safety-border:#E0A458;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    -webkit-tap-highlight-color:transparent;
+    padding-bottom:24px;
+  }
+  header{
+    position:sticky;
+    top:0;
+    z-index:20;
+    background:var(--bg);
+    padding:16px 16px 8px 16px;
+    border-bottom:1px solid var(--border);
+  }
+  header h1{
+    margin:0 0 12px 0;
+    font-size:20px;
+    font-weight:800;
+    letter-spacing:-0.02em;
+  }
+  .tabbar{
+    display:flex;
+    gap:6px;
+    overflow-x:auto;
+    padding-bottom:12px;
+    scrollbar-width:none;
+  }
+  .tabbar::-webkit-scrollbar{display:none;}
+  .tab-btn{
+    flex:0 0 auto;
+    padding:9px 14px;
+    border-radius:999px;
+    border:1px solid var(--border);
+    background:var(--card);
+    color:var(--ink-soft);
+    font-size:13px;
+    font-weight:600;
+    white-space:nowrap;
+    cursor:pointer;
+  }
+  .tab-btn.active{
+    background:var(--accent);
+    border-color:var(--accent);
+    color:#fff;
+  }
+  main{
+    padding:14px 16px 40px 16px;
+    max-width:640px;
+    margin:0 auto;
+  }
+  .domain-panel{display:none;}
+  .domain-panel.active{display:block;}
+  .domain-blurb{
+    font-size:13px;
+    color:var(--ink-soft);
+    margin:0 2px 14px 2px;
+    line-height:1.5;
+  }
+  .tile{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:14px;
+    margin-bottom:10px;
+    overflow:hidden;
+  }
+  .tile.safety{
+    background:var(--safety-bg);
+    border-color:var(--safety-border);
+  }
+  .tile-head{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:14px 14px;
+    cursor:pointer;
+  }
+  .tile-name{
+    flex:1;
+    font-size:15px;
+    font-weight:700;
+    text-overflow:ellipsis;
+    overflow:hidden;
+    white-space:nowrap;
+    min-width:0;
+  }
+  .tags{
+    display:flex;
+    gap:5px;
+    flex:0 0 auto;
+  }
+  .tag{
+    font-size:11px;
+    font-weight:700;
+    padding:3px 8px;
+    border-radius:999px;
+    white-space:nowrap;
+  }
+  .tag.now{ background:var(--tag-now-bg); color:var(--tag-now-ink); }
+  .tag.soon{ background:transparent; border:1.5px solid var(--tag-soon-border); color:var(--tag-soon-ink); }
+  .tag.neutral{ background:var(--tag-neutral-bg); color:var(--tag-neutral-ink); }
+  .chevron{
+    flex:0 0 auto;
+    width:20px;
+    height:20px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition:transform 0.2s ease;
+    color:var(--ink-soft);
+  }
+  .tile.open .chevron{ transform:rotate(180deg); }
+  .tile-body{
+    max-height:0;
+    overflow:hidden;
+    transition:max-height 0.25s ease;
+  }
+  .tile.open .tile-body{
+    max-height:600px;
+  }
+  .tile-body-inner{
+    padding:0 16px 16px 16px;
+  }
+  .steps{
+    margin:0;
+    padding:0;
+    list-style:none;
+  }
+  .steps li{
+    position:relative;
+    padding:6px 0 6px 20px;
+    font-size:13.5px;
+    line-height:1.5;
+    color:var(--ink);
+    border-top:1px dashed var(--border);
+  }
+  .steps li:first-child{ border-top:none; }
+  .steps li::before{
+    content:"";
+    position:absolute;
+    left:2px;
+    top:14px;
+    width:6px;
+    height:6px;
+    border-radius:50%;
+    background:var(--accent-2);
+  }
+  .legend{
+    display:flex;
+    gap:14px;
+    flex-wrap:wrap;
+    padding:2px 2px 16px 2px;
+    font-size:11.5px;
+    color:var(--ink-soft);
+    align-items:center;
+  }
+  .legend span{ display:inline-flex; align-items:center; gap:5px; }
+  .legend .dot{ width:9px; height:9px; border-radius:50%; }
+  .dot.now{ background:var(--tag-now-bg); }
+  .dot.soon{ background:transparent; border:1.5px solid var(--tag-soon-border); }
+  .dot.neutral{ background:var(--tag-neutral-bg); border:1px solid var(--border); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Baby Development</h1>
+  <div class="tabbar" id="tabbar"></div>
+</header>
+
+<main>
+  <div class="legend">
+    <span><span class="dot now"></span> current stage</span>
+    <span><span class="dot soon"></span> coming up</span>
+    <span><span class="dot neutral"></span> any age</span>
+  </div>
+  <div id="panels"></div>
+</main>
+
+<script>
+const AGE_STYLE = {
+  '4-8mo': {cls:'now', label:'4-8mo'},
+  '8-12mo': {cls:'soon', label:'8-12mo'},
+  'Newborn+': {cls:'neutral', label:'Newborn+'},
+  'All ages': {cls:'neutral', label:'All ages'}
+};
+
+const DOMAINS = [
+  {
+    id:'gross',
+    label:'Gross Motor',
+    blurb:'Rolling, sitting, crawling, standing and walking — the big-movement milestones.',
+    activities:[
+      {
+        name:'Equipment & Safety Notes',
+        ages:['All ages'],
+        safety:true,
+        steps:[
+          'Baby walkers are discouraged — they can create a false sense of balance, encourage toe-walking, and are linked to injuries. Use a trolley or upside-down washing basket instead.',
+          'Limit time in bouncers, swings, strollers and jolly jumpers to under 2 hours/day while awake — more can delay crawling and walking.',
+          'Bare feet or soft flexible soles help balance and strength more than rigid shoes.',
+          'When shoes are needed: comfortable fit, room for toes, flexible flat sole, wider toe box than heel, secure fastening.',
+          'Mild in-toeing, out-toeing or flat feet are usually normal and resolve with growth — special inserts generally aren\'t needed.'
+        ]
+      },
+      {
+        name:'Tummy Time Transitions',
+        ages:['Newborn+'],
+        steps:[
+          'Roll baby onto tummy every time you pick them up (after nappy changes, sleep, burping).',
+          'On the floor, guide from back to side to tummy: one hand on hip, one on top of leg.',
+          'Let arms get "stuck" for a few seconds so they practise freeing them.',
+          'Place a toy slightly above and to the side of their head to encourage reaching or rolling toward it.',
+          'If they dislike the floor, try rolling practice across your chest or lap instead.'
+        ]
+      },
+      {
+        name:'Independent Sitting',
+        ages:['4-8mo'],
+        steps:[
+          'Sit baby between your legs, using your legs/chest for only as much support as needed.',
+          'Once sitting alone, place cushions either side in case they fall backward.',
+          'Put a toy in front, then to the side, then slightly behind as balance improves.'
+        ]
+      },
+      {
+        name:'Getting to Hands & Knees',
+        ages:['4-8mo','8-12mo'],
+        steps:[
+          'From side-sitting, encourage reaching across your leg or a towel.',
+          'Support under the shoulders to help them roll onto hands and knees; position arms and legs into an all-fours stance.',
+          'Hold hips/legs to bring their bottom up with knees down.',
+          'Gently rock forward and back to build tolerance for weight-shifting.',
+          'Place toys just out of reach to motivate crawling; support at the chest or legs if needed.'
+        ]
+      },
+      {
+        name:'Crawling Games',
+        ages:['8-12mo'],
+        steps:[
+          '"Tunnel" game: drape a sheet over a table or two chairs, let baby crawl through, call their name when out of sight.',
+          'Big cardboard box to crawl in and out of.',
+          'Cushions on the floor to crawl over for variety.'
+        ]
+      },
+      {
+        name:'Kneeling & Pull to Stand',
+        ages:['8-12mo'],
+        steps:[
+          'From side-sitting, encourage a move into low kneeling.',
+          'Help them step up one leg into high kneeling using a chair or trolley for support; reduce support over time.',
+          'Place favourite toys on a low table or sofa just out of reach.',
+          'Space toys further along furniture over time.'
+        ]
+      },
+      {
+        name:'Cruising',
+        ages:['8-12mo'],
+        steps:[
+          'Once standing, place toys along furniture sideways to encourage side-stepping.',
+          'Try cruising along a wall — help them lean into their arms against the wall for balance.',
+          'Sit behind baby, hands gently on hips, and move sideways together.'
+        ]
+      },
+      {
+        name:'Walking Practice',
+        ages:['8-12mo'],
+        steps:[
+          'Trolley walker (or upside-down washing basket) to push and walk behind; hold behind baby for balance, reduce over time.',
+          'Hold both hands while leaning forward, gradually reduce to a one-hand hold.',
+          'A lightweight stable chair, stool, or sturdy box also works well to push around the room.'
+        ]
+      },
+      {
+        name:'Walking Progression Games',
+        ages:['8-12mo'],
+        steps:[
+          'Supervised stair training.',
+          'Kicking a soft ball.',
+          'Pulling a weighted string toy behind them.',
+          'Walking outdoors or on a foam/uneven surface to challenge balance.'
+        ]
+      }
+    ]
+  },
+  {
+    id:'fine',
+    label:'Fine Motor',
+    blurb:'Grasping, reaching and hand skills.',
+    activities:[
+      {
+        name:'Reach, Grasp & Shake',
+        ages:['4-8mo'],
+        steps:[
+          'Give a spoon to grasp and chew on.',
+          'Dangle measuring spoons or cups within reach.',
+          'Fill a small lidded bottle with beans or rice as a shaker.',
+          'Bell shaker — one in each hand, see which sound they prefer.',
+          'Tissue box filled with paper strips to pull out.',
+          'Attach a favourite toy safely to the side of the crib or swing to reach and grasp.'
+        ]
+      },
+      {
+        name:'Textures & Exploration',
+        ages:['8-12mo'],
+        steps:[
+          '"Feely game" — a box of textured objects (empty bottle, toothbrush, small shoe) to reach in and pull out.',
+          'Drop a towel over their feet, ask "where are your feet?"',
+          'Nature walk — collect stones, twigs and leaves in a bag; talk about size and colour.'
+        ]
+      },
+      {
+        name:'Object Play',
+        ages:['8-12mo'],
+        steps:[
+          'Soft ball or sock-ball for simple catch, throw and chase.',
+          'Basket of old magazines or wrapping paper for tearing (supervise for mouthing).',
+          'Screw-top jar with cereal pieces, lid on loosely — they learn to remove it.',
+          'Bedtime book time — let them pick books, turn pages, and point at pictures.'
+        ]
+      }
+    ]
+  },
+  {
+    id:'comm',
+    label:'Communication',
+    blurb:'Listening, sounds, words and early language.',
+    activities:[
+      {
+        name:'Sound & Voice Games',
+        ages:['4-8mo'],
+        steps:[
+          'Talk with a high or low voice, click your tongue, whisper — take turns.',
+          'Narrate everyday activities and objects while baby watches from a chair or car seat.'
+        ]
+      },
+      {
+        name:'Directions & Words',
+        ages:['8-12mo'],
+        steps:[
+          'Try simple directions like "show me Grandma" — acknowledge when they respond.',
+          'Narrate grocery shopping; point out and read signs aloud.',
+          'Pretend phone conversations (remove the battery if using a real phone).'
+        ]
+      },
+      {
+        name:'Closeness & Sound Play',
+        ages:['8-12mo'],
+        steps:[
+          '"Sleep waltz" — dance together at nap or bedtime to quiet music.',
+          'Reduce background noise sometimes so they can focus on your voice; hum and sing.',
+          'Babble-back game — repeat sounds they make ("ba" to "ba ba ba").',
+          'Clap and cheer for new skills.',
+          'Daily reading, pointing at pictures, asking "where\'s the kitty?"'
+        ]
+      }
+    ]
+  },
+  {
+    id:'problem',
+    label:'Problem Solving',
+    blurb:'Cause and effect, memory, and early thinking skills.',
+    activities:[
+      {
+        name:'Cause & Effect',
+        ages:['4-8mo'],
+        steps:[
+          'Windup toy beside or behind baby — watch if they search for the sound.',
+          'Move a toy across their visual field or hold it out of reach while on their back, to encourage rolling to get it.',
+          'Peekaboo with a cloth or diaper over your face.',
+          '"Go and fetch" — baby throws a toy, you retrieve it; a box or pan to drop toys into works well too.',
+          '"Come and get me" chase games once mobile.'
+        ]
+      },
+      {
+        name:'Exploration & Memory',
+        ages:['8-12mo'],
+        steps:[
+          'Rhythm play — spoons on a table or pot, blocks or sticks clapped together.',
+          'Scarf pull-through — tie scarves together and pull them through a cardboard tube.',
+          'Hide a ticking clock or sound toy under a blanket — "can you find it?"',
+          'Give a third toy while both hands are full, see if they figure out how to hold all three.',
+          'Cereal in a clear, lidless container to explore inside/outside — crawling in and out of a big box works the same concept.',
+          'Cup-and-toy hiding game — lift the cup to reveal, then let them try; add a second cup later.',
+          'Simple puzzle — blocks or ping-pong balls into a muffin tray or egg carton.',
+          'Coffee-can lid with a hole cut out — drop in clothes pins or ping-pong balls.'
+        ]
+      }
+    ]
+  },
+  {
+    id:'social',
+    label:'Personal-Social',
+    blurb:'Self-help, imitation and social connection.',
+    activities:[
+      {
+        name:'Expression & Imitation',
+        ages:['4-8mo'],
+        steps:[
+          'Face-to-face expression games — smile, stick out your tongue, raise your eyebrows.',
+          'Encourage them to copy you, then copy them back.'
+        ]
+      },
+      {
+        name:'Everyday Helper & Self-Care',
+        ages:['8-12mo'],
+        steps:[
+          'Bath-time helper — hand them the washcloth, encourage self-washing; let them push an arm through a sleeve after.',
+          '"Follow the leader" — simple imitation like tapping the table or putting on a hat.',
+          'Damp sponge "helping" with wiping surfaces.',
+          'Snack time self-feeding — crackers, soft fruit, cereal pieces; try an open cup with help.',
+          'Mirror play — pull faces together, talk about what a big boy he\'s getting to be.'
+        ]
+      },
+      {
+        name:'Social Games',
+        ages:['8-12mo'],
+        steps:[
+          'Roly-poly — roll a ball back and forth, gradually a bit faster.',
+          'Say "hi" and wave when entering a room; encourage them to imitate.',
+          'Offer two toys or foods and let them choose by reaching or pointing.'
+        ]
+      }
+    ]
+  }
+];
+
+function renderTags(ages){
+  return ages.map(a=>{
+    const s = AGE_STYLE[a] || AGE_STYLE['All ages'];
+    return `<span class="tag ${s.cls}">${s.label}</span>`;
+  }).join('');
+}
+
+function renderTile(activity){
+  const safetyClass = activity.safety ? ' safety' : '';
+  const stepsHtml = activity.steps.map(s=>`<li>${s}</li>`).join('');
+  return `
+    <div class="tile${safetyClass}">
+      <div class="tile-head" onclick="this.parentElement.classList.toggle('open')">
+        <div class="tile-name">${activity.name}</div>
+        <div class="tags">${renderTags(activity.ages)}</div>
+        <div class="chevron">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </div>
+      </div>
+      <div class="tile-body">
+        <div class="tile-body-inner">
+          <ul class="steps">${stepsHtml}</ul>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderPanel(domain){
+  return `
+    <div class="domain-panel" id="panel-${domain.id}">
+      <p class="domain-blurb">${domain.blurb}</p>
+      ${domain.activities.map(renderTile).join('')}
+    </div>
+  `;
+}
+
+function init(){
+  const tabbar = document.getElementById('tabbar');
+  const panels = document.getElementById('panels');
+
+  tabbar.innerHTML = DOMAINS.map((d,i)=>
+    `<button class="tab-btn${i===0?' active':''}" data-id="${d.id}">${d.label}</button>`
+  ).join('');
+
+  panels.innerHTML = DOMAINS.map(renderPanel).join('');
+  document.getElementById(`panel-${DOMAINS[0].id}`).classList.add('active');
+
+  tabbar.querySelectorAll('.tab-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      tabbar.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+      panels.querySelectorAll('.domain-panel').forEach(p=>p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(`panel-${btn.dataset.id}`).classList.add('active');
+    });
+  });
+}
+
+init();
+</script>
+
+</body>
+</html>
